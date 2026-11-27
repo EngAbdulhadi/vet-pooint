@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>7d1f1c0a-6b1e-4c53-9d5e-3f0a9a5e2b11</UserSecretsId>
+    <RootNamespace>VetPooint.Web</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BusinessCore.Application\BusinessCore.Application.csproj" />
+    <ProjectReference Include="..\BusinessCore.Infrastructure\BusinessCore.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
