@@ -1,0 +1,121 @@
+@model BookingVm
+@{
+    ViewData["Title"] = Model.RescheduleId == null ? "Randevu al" : "Randevu saatini değiştir";
+    ViewData["Active"] = "r";
+    ViewData["Pad"] = "34px 0 90px";
+    var step = Model.Step;
+    string Url2(Guid? hizmet = null, Guid? hayvan = null, Guid? hekim = null, Guid? uye = null, DateOnly? tarih = null, bool clearVet = false)
+    {
+        var q = new List<string>();
+        var h = hizmet ?? Model.ServiceId; if (h != null) q.Add("hizmet=" + h);
+        var p = hayvan ?? Model.PetId; if (p != null) q.Add("hayvan=" + p);
+        var v = clearVet ? null : (hekim ?? Model.StaffId); if (v != null) q.Add("hekim=" + v);
+        var u = uye ?? Model.CustomerId; if (u != null) q.Add("uye=" + u);
+        var d = tarih ?? (Model.Date > Model.Today ? Model.Date : (DateOnly?)null); if (d != null) q.Add("tarih=" + d.Value.ToString("yyyy-MM-dd"));
+        if (Model.RescheduleId != null) q.Add("degistir=" + Model.RescheduleId);
+        return "/Randevu/Yeni?" + string.Join("&", q);
+    }
+    string StepBox(int n, string text)
+    {
+        var done = step > n; var cur = step == n;
+        var bg = done ? "var(--ink)" : cur ? "var(--red)" : "#fff";
+        var fg = done || cur ? "#fff" : "var(--mut)";
+        var ring = !done && !cur ? "box-shadow:inset 0 0 0 1.5px #D9CDCB" : "";
+        return $"<div style=\"display:flex;align-items:center;gap:10px\"><span style=\"width:34px;height:34px;border-radius:50%;background:{bg};color:{fg};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;{ring}\">{(done ? "✓" : n.ToString())}</span><span style=\"font-weight:{(cur ? 700 : 500)};font-size:15px;color:{(done || cur ? "var(--ink)" : "var(--mut)")}\">{text}</span></div>";
+    }
+    var dayNames = new System.Globalization.CultureInfo("tr-TR");
+}
+<div class="card" style="padding:20px 28px;display:flex;gap:26px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+    @Html.Raw(StepBox(1, "Hizmet"))@Html.Raw(StepBox(2, "Hayvan"))@Html.Raw(StepBox(3, "Hekim"))@Html.Raw(StepBox(4, "Tarih ve saat"))
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px;margin-top:24px">
+    <div class="card"><h2 style="font-size:26px;font-weight:800">1. Hizmet</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+            @foreach (var s in Model.Services) { <a class="chip@(s.Id == Model.ServiceId ? " on" : "")" href="@Url2(hizmet: s.Id, hekim: null, clearVet: true)">@s.Name · @s.DurationMinutes dk · @Ui.Money(s.Price, s.Currency)</a> }
+        </div></div>
+    @if (Model.Service != null)
+    {
+        <div class="card"><h2 style="font-size:26px;font-weight:800">2. Hayvan</h2>
+            @if (Model.IsAdmin)
+            {
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><span class="hint" style="align-self:center">Üye:</span>
+                    @foreach (var m in Model.Members) { <a class="chip@(m.Id == Model.CustomerId ? " on" : "")" href="@Url2(uye: m.Id, hayvan: Guid.Empty)">@m.Name</a> }</div>
+            }
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+                @foreach (var p in Model.Pets) { <a class="chip@(p.Id == Model.PetId ? " on" : "")" href="@Url2(hayvan: p.Id)">@p.Name (@p.SpeciesLabel)</a> }
+                @if (!Model.Pets.Any())
+                {
+                    <p style="color:var(--mut)">@(Model.IsAdmin ? "Önce bir üye seçin; üyenin kayıtlı hayvanı olmalı." : "Henüz hayvan eklemediniz.") @if (!Model.IsAdmin) { <a href="~/Hayvanlarim" style="color:var(--red);font-weight:700">Hayvan ekle</a> }</p>
+                }
+            </div></div>
+    }
+    @if (Model.Service != null && Model.Pet != null)
+    {
+        <div class="card"><h2 style="font-size:26px;font-weight:800">3. Hekim</h2>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+                <a class="chip@(Model.StaffId == null ? " on" : "")" href="@Url2(clearVet: true)">Fark etmez</a>
+                @foreach (var v in Model.Vets) { <a class="chip@(v.Id == Model.StaffId ? " on" : "")" href="@Url2(hekim: v.Id)">@v.Name</a> }
+            </div></div>
+    }
+</div>
+
+@if (Model.Service != null && Model.Pet != null)
+{
+    <form method="post" asp-controller="Randevu" asp-action="Olustur" style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;margin-top:24px">
+        <input type="hidden" name="ServiceId" value="@Model.ServiceId" />
+        <input type="hidden" name="PetId" value="@Model.PetId" />
+        <input type="hidden" name="CustomerId" value="@Model.CustomerId" />
+        <input type="hidden" name="Date" value="@Model.Date.ToString("yyyy-MM-dd")" />
+        <input type="hidden" name="RescheduleId" value="@Model.RescheduleId" />
+        @if (Model.StaffId != null) { <input type="hidden" name="StaffId" value="@Model.StaffId" /> }
+        <div class="card" style="flex:3 1 640px">
+            <h2 style="font-size:34px;font-weight:800">Ne zaman uygun?</h2>
+            <p style="color:var(--mut);margin-top:6px">@Model.Service.Name (@Model.Service.DurationMinutes dk). Yalnızca süreye sığan saatler seçilebilir.</p>
+            <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap">
+                @foreach (var day in Model.Days)
+                {
+                    <a class="dayc@(day == Model.Date ? " on" : "")" href="@Url2(tarih: day)"><div style="font-size:13px">@Ui.DayName(day)</div><div class="d" style="font-size:22px;font-weight:800;margin-top:2px">@day.ToString("d MMM", dayNames)</div></a>
+                }
+            </div>
+            <div style="margin-top:24px;display:flex;flex-direction:column;gap:18px">
+                @foreach (var row in Model.Slots)
+                {
+                    <div>
+                        <b>@row.StaffName</b> <span class="hint">@row.Specialty</span>
+                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px">
+                            @foreach (var s in row.Slots)
+                            {
+                                if (s.Free) { <label class="slotr"><input type="radio" name="Pick" value="@row.StaffId|@s.StartUtc.ToString("yyyyMMddHHmm")" data-label="@Ui.Time(s.StartLocal) · @row.StaffName" required /><span>@Ui.Time(s.StartLocal)</span></label> }
+                                else { <span class="slot x">@Ui.Time(s.StartLocal)</span> }
+                            }
+                        </div>
+                    </div>
+                }
+                @if (!Model.Slots.Any()) { <p style="color:var(--mut)">Bu hizmeti veren hekim bulunamadı.</p> }
+                else if (!Model.Slots.Any(r => r.Slots.Any(s => s.Free))) { <div style="padding:18px 20px;border-radius:18px;background:#FFF8F8;border:2px solid var(--rose);display:flex;gap:14px"><span style="color:var(--red)">@Ui.Icon("alr", 24)</span><div><b>Bu gün boş saat kalmadı</b><p style="color:var(--mut);font-size:14px;margin-top:2px">Yukarıdan başka bir gün seçin.</p></div></div> }
+            </div>
+            <div style="display:flex;gap:18px;margin-top:16px;font-size:13px;color:var(--mut);flex-wrap:wrap"><span><b style="color:var(--deep)">■</b> Boş</span><span><b style="color:var(--red)">■</b> Seçili</span><span><b style="color:#B7AFB2">■</b> Dolu</span></div>
+            <label class="f" style="margin-top:22px">Not (isteğe bağlı)<textarea class="in" name="Reason" rows="2" maxlength="500" placeholder="Örn. İştahsızlık, aşı kontrolü…"></textarea></label>
+        </div>
+        <div class="card" style="flex:2 1 380px;background:var(--ink);color:#fff;position:sticky;top:20px">
+            <h2 style="font-size:30px;font-weight:800">Özet</h2>
+            <div style="margin-top:14px">
+                <div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #3A3D45"><span style="color:#B9B2B5">Hizmet</span><b>@Model.Service.Name · @Model.Service.DurationMinutes dk</b></div>
+                <div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #3A3D45"><span style="color:#B9B2B5">Hayvan</span><b>@Model.Pet.Name (@Model.Pet.SpeciesLabel)</b></div>
+                <div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #3A3D45"><span style="color:#B9B2B5">Tarih</span><b>@Ui.Day(Model.Date.ToDateTime(TimeOnly.MinValue))</b></div>
+                <div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #3A3D45"><span style="color:#B9B2B5">Saat ve hekim</span><b id="sumPick" style="text-align:right">Saat seçin</b></div>
+                <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:18px"><span style="color:#B9B2B5">Ücret</span><span class="d" style="font-size:40px;font-weight:800">@Ui.Money(Model.Service.Price, Model.Service.Currency)</span></div>
+            </div>
+            <button class="btn" type="submit" style="width:100%;margin-top:22px;padding:17px;font-size:16px">@(Model.RescheduleId == null ? "Randevu talebini gönder" : "Yeni saati kaydet")</button>
+            <p style="font-size:13px;color:#B9B2B5;margin-top:14px;text-align:center">Talebiniz “Bekliyor” durumuna düşer; hekim onayından sonra kesinleşir.</p>
+        </div>
+    </form>
+}
+@section Scripts {
+<script>
+document.querySelectorAll('input[name=Pick]').forEach(function (r) {
+  r.addEventListener('change', function () { var t = document.getElementById('sumPick'); if (t) t.textContent = r.dataset.label; });
+});
+</script>
+}

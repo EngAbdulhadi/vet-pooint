@@ -1,0 +1,27 @@
+@model ServicesVm
+@{
+    ViewData["Title"] = "Hizmetler";
+    ViewData["Heading"] = "Hizmetler ve fiyatlar";
+    ViewData["Sub"] = "Her hizmetin süresi ve ücreti açık. Randevu alırken ücret ve süre değişmez.";
+    ViewData["Active"] = "s";
+}
+@section HeroExtra {
+    <div style="display:flex;gap:10px;margin-top:26px;flex-wrap:wrap">
+        <a class="chip@(Model.Category == null ? " on" : "")" href="~/Home/Hizmetler">Tümü</a>
+        @foreach (var cat in Model.Categories) { <a class="chip@(Model.Category == cat ? " on" : "")" href="~/Home/Hizmetler?kategori=@Uri.EscapeDataString(cat)">@cat</a> }
+    </div>
+}
+<div style="display:flex;flex-direction:column;gap:14px">
+    @foreach (var s in Model.Services)
+    {
+        <div style="display:flex;align-items:center;gap:22px;padding:22px 28px;border-radius:26px;background:#fff;flex-wrap:wrap">
+            <span style="width:56px;height:56px;border-radius:18px;background:var(--blush);color:var(--red);display:flex;align-items:center;justify-content:center;flex:none">@Ui.Icon(Ui.ServiceIcon(s.Name, s.Category), 26)</span>
+            <div style="flex:1 1 300px"><h3 style="font-size:26px">@s.Name</h3><p style="color:var(--mut);margin-top:4px">@s.Description</p></div>
+            <span style="display:flex;align-items:center;gap:8px;color:var(--mut);flex:0 0 100px">@Ui.Icon("clk", 18)@s.DurationMinutes dk</span>
+            <span class="d" style="font-size:30px;font-weight:800;flex:0 0 120px">@Ui.Money(s.Price, s.Currency)</span>
+            <a class="btn s" href="~/Randevu/Yeni?hizmet=@s.Id" style="padding:12px 22px;font-size:15px">Randevu al</a>
+        </div>
+    }
+    @if (!Model.Services.Any()) { <p>Bu kategoride hizmet yok.</p> }
+</div>
+<div class="card" style="margin-top:28px;display:flex;gap:16px;align-items:center;background:var(--ink);color:#fff;flex-wrap:wrap"><span style="color:var(--rose)">@Ui.Icon("inf", 26)</span><p style="flex:1 1 400px">Süre, randevu çakışması kontrolünde kullanılır: 30 dakikalık bir muayene, hekimin o aralıktaki diğer randevusuyla çakışamaz.</p><a class="btn" href="~/Randevu/Yeni">Boş saatleri gör</a></div>

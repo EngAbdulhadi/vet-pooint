@@ -1,0 +1,8 @@
+@if (TempData["flash_ok"] is string ok)
+{
+    <div class="flash ok" role="status">@Ui.Icon("ok", 20)<span>@ok</span></div>
+}
+@if (TempData["flash_err"] is string err)
+{
+    <div class="flash err" role="alert">@Ui.Icon("alr", 20)<span>@err</span></div>
+}

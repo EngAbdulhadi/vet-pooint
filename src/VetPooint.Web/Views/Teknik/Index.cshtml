@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Teknik dokümantasyon";
+    ViewData["Sub"] = "Veri modeli, REST API ve MCP sunucusunun kısa özeti.";
+}
+<div style="display:flex;gap:20px;flex-wrap:wrap">
+    <a class="card" style="flex:1 1 280px" href="~/Teknik/API"><h3 style="font-size:26px;font-weight:800">REST API</h3><p style="color:var(--mut);margin-top:8px">Uç noktalar, yetkiler ve durum kodları.</p></a>
+    <a class="card" style="flex:1 1 280px" href="~/Teknik/MCP"><h3 style="font-size:26px;font-weight:800">MCP sunucusu</h3><p style="color:var(--mut);margin-top:8px">Araçlar ve örnek çağrılar.</p></a>
+</div>
+<div class="card" style="margin-top:24px"><h2 style="font-size:28px;font-weight:800">Veri modeli</h2>
+    <p style="color:var(--mut);margin-top:10px;line-height:1.7">Business → Staff (Veteriner), Customer (Üye), Service (Hizmet), Appointment (Randevu), kullanıcı/üyelik tabloları BusinessCore çekirdeğinden gelir. Ürün katmanı: <code>pets</code> (Evcil Hayvan), <code>vaccination_records</code> (Aşı Kaydı), <code>appointment_details</code> (hayvan, sebep, ret nedeni, muayene notu), <code>clinic_profiles</code>, <code>staff_profiles</code>, <code>service_profiles</code>. Randevu oluşturulduğu andaki ücret ve süreyi kopyalar; zaman UTC saklanır.</p>
+    <ul style="margin:14px 0 0;padding-left:18px;line-height:1.9;color:var(--mut)"><li>Aynı hekimin randevu aralıkları kesişemez (süre dahil; PostgreSQL exclusion constraint).</li><li>Üye yalnızca kendi hayvan ve randevularını görür (aksi 403).</li><li>Durumlar: Bekliyor, Onaylandı, Reddedildi, Tamamlandı, İptal.</li></ul></div>

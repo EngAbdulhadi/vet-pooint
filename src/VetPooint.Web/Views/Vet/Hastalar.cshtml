@@ -1,0 +1,21 @@
+@model PetsVm
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Hastalarım";
+    ViewData["Sub"] = "Randevu aldığınız hayvanların dosyaları.";
+}
+<form method="get" class="searchbar" role="search">
+    <input class="in" name="ara" value="@Model.Text" placeholder="Hayvan, tür, ırk veya sahip ara" aria-label="Ara" autocomplete="off">
+    <button class="btn" type="submit">@Ui.Icon("search", 18)Ara</button>
+    @if (!string.IsNullOrWhiteSpace(Model.Text)) { <a class="btn l" href="@Context.Request.Path">Temizle</a> }
+</form>
+<div class="card" style="padding:14px 14px 6px;overflow:hidden"><div style="overflow-x:auto"><table class="tbl">
+    <thead><tr><th>HAYVAN</th><th>TÜR · IRK</th><th>SAHİBİ</th><th>YAŞ</th><th>AŞI DURUMU</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var i in Model.Pets)
+    {
+        <tr><td><b>@i.Pet.Name</b></td><td>@i.Pet.SpeciesLabel@(string.IsNullOrWhiteSpace(i.Pet.Breed) ? "" : " · " + i.Pet.Breed)</td><td>@i.Pet.OwnerName</td><td>@i.Pet.AgeText</td><td><span class="bd @i.Summary.Css">@i.Summary.Text</span></td><td><a class="btn s l" href="~/Hayvanlarim/Detay/@i.Pet.Id">Dosyayı aç</a></td></tr>
+    }
+    </tbody></table></div>
+    @if (!Model.Pets.Any()) { <p style="padding:20px;color:var(--mut)">@(string.IsNullOrWhiteSpace(Model.Text) ? "Henüz hastanız yok." : "Aramanızla eşleşen hasta yok.")</p> }
+</div>

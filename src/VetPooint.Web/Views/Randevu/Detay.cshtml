@@ -1,0 +1,14 @@
+@model AppointmentDto
+@{
+    ViewData["Title"] = "Randevu " + Model.ShortId;
+    ViewData["Narrow"] = true;
+}
+<div class="card" style="display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h2 style="font-size:34px;font-weight:800">@Model.PetName · @Model.ServiceName</h2>@Ui.Status(Model.Status)</div>
+    <p>@Ui.Day(Model.StartLocal) · @Ui.Time(Model.StartLocal) – @Ui.Time(Model.EndLocal) (@Model.DurationMinutes dk)</p>
+    <p>Hekim: <b>@Model.StaffName</b> · Sahibi: <b>@Model.CustomerName</b> · Ücret: <b>@Ui.Money(Model.Price, Model.Currency)</b></p>
+    @if (!string.IsNullOrWhiteSpace(Model.Reason)) { <p>Not: @Model.Reason</p> }
+    @if (!string.IsNullOrWhiteSpace(Model.RejectionReason)) { <p style="color:var(--deep)">Ret nedeni: @Model.RejectionReason</p> }
+    @if (!string.IsNullOrWhiteSpace(Model.VetNotes)) { <div style="padding:16px;border-radius:16px;background:var(--blush)"><b>Muayene notu</b><p style="margin-top:6px">@Model.VetNotes</p></div> }
+    <a class="btn s l" href="~/Randevu/Randevularim" style="align-self:flex-start">Randevularıma dön</a>
+</div>

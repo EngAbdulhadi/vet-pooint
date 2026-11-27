@@ -1,0 +1,53 @@
+@model AppointmentListVm
+@{
+    Layout = "_AppLayout";
+    var isAdmin = User.GetRole() == Roles.Admin;
+    var prefix = isAdmin ? "/Admin" : "/Vet";
+    ViewData["Title"] = "Randevular";
+    ViewData["Sub"] = "Randevu “Bekliyor” olarak oluşur; Admin ya da ilgili veteriner onaylar veya reddeder.";
+    string Chip(AppointmentStatus? s, string text) => $"<a class=\"chip{(Model.Status == s ? " on" : "")}\" href=\"{prefix}/Randevular{(s == null ? "" : "?durum=" + s)}\">{text}</a>";
+}
+@section Actions { @if (isAdmin) { <a class="btn" href="~/Randevu/Yeni">@Ui.Icon("plus", 18)Yeni randevu</a> } }
+<form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    @Html.Raw(Chip(null, "Tümü"))@Html.Raw(Chip(AppointmentStatus.Pending, "Bekliyor (" + Model.PendingCount + ")"))@Html.Raw(Chip(AppointmentStatus.Confirmed, "Onaylandı"))@Html.Raw(Chip(AppointmentStatus.Completed, "Tamamlandı"))@Html.Raw(Chip(AppointmentStatus.Rejected, "Reddedildi"))@Html.Raw(Chip(AppointmentStatus.Cancelled, "İptal"))
+    <span style="flex:1"></span>
+    @if (Model.Status != null) { <input type="hidden" name="durum" value="@Model.Status" /> }
+    <input class="in" name="ara" value="@Model.Text" style="width:260px" placeholder="Hayvan, sahip veya hekim ara" aria-label="Ara">
+</form>
+@if (Model.Rejecting is { } r)
+{
+    <form method="post" asp-antiforgery="true" action="@prefix/Reddet/@r.Id" class="card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:#FFF8F8;border:2px solid var(--rose)">
+        <input type="hidden" name="version" value="@r.StatusVersion" />
+        <input type="hidden" name="donus" value="@prefix/Randevular" />
+        <div style="flex:1 1 300px"><h3 style="font-size:22px;font-weight:800">@r.ShortId · Reddetme nedeni</h3><p style="color:var(--mut);font-size:14px">@r.PetName · @r.ServiceName · @Ui.DayShort(r.StartLocal) @Ui.Time(r.StartLocal)</p></div>
+        <input class="in" name="neden" required maxlength="300" style="flex:2 1 320px;border-color:var(--red)" placeholder="Ret nedeni yazın (zorunlu)" aria-label="Ret nedeni">
+        <button class="btn" type="submit">Reddi kaydet</button><a class="btn l" href="@prefix/Randevular">Vazgeç</a>
+    </form>
+}
+<div class="card" style="padding:14px 14px 6px;overflow:hidden"><div style="overflow-x:auto"><table class="tbl">
+    <thead><tr><th>NO</th><th>TARİH</th><th>HAYVAN · SAHİBİ</th><th>HİZMET</th><th>HEKİM</th><th>SÜRE</th><th>ÜCRET</th><th>DURUM</th><th>İŞLEMLER</th></tr></thead>
+    <tbody>
+    @foreach (var a in Model.Items)
+    {
+        <tr>
+            <td><a href="~/Randevu/Detay/@a.Id">@a.ShortId</a></td><td>@Ui.DayShort(a.StartLocal) · @Ui.Time(a.StartLocal)</td>
+            <td><b>@a.PetName</b> · @a.CustomerName</td><td>@a.ServiceName</td><td>@a.StaffName</td><td>@a.DurationMinutes dk</td><td>@Ui.Money(a.Price, a.Currency)</td><td>@Ui.Status(a.Status)</td>
+            <td>
+                @if (a.Status == AppointmentStatus.Pending)
+                {
+                    <form method="post" asp-antiforgery="true" action="@prefix/Onayla/@a.Id" class="inline"><input type="hidden" name="version" value="@a.StatusVersion" /><button class="btn s g" type="submit">Onayla</button></form>
+                    <a class="btn s r" href="@prefix/Randevular?reddet=@a.Id">Reddet</a>
+                }
+                else if (a.Status == AppointmentStatus.Confirmed)
+                {
+                    <form method="post" asp-antiforgery="true" action="@prefix/Tamamla/@a.Id" class="inline"><input type="hidden" name="version" value="@a.StatusVersion" /><button class="btn s k" type="submit">Tamamla</button></form>
+                    @if (isAdmin) { <form method="post" asp-antiforgery="true" action="@prefix/Iptal/@a.Id" class="inline" onsubmit="return confirm('Randevu iptal edilsin mi?')"><input type="hidden" name="version" value="@a.StatusVersion" /><button class="btn s r" type="submit">İptal et</button></form> }
+                }
+                else { <a class="btn s l" href="~/Randevu/Detay/@a.Id">Detay</a> }
+            </td>
+        </tr>
+    }
+    </tbody></table></div>
+    @if (!Model.Items.Any()) { <p style="padding:20px;color:var(--mut)">Bu filtreyle eşleşen randevu yok.</p> }
+</div>
+<p class="hint">@Model.Items.Count kayıt gösteriliyor (toplam @Model.Total).</p>

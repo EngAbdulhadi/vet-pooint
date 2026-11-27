@@ -1,0 +1,20 @@
+@model LoginForm
+@{
+    Layout = "_Auth";
+    ViewData["Title"] = "Giriş";
+    ViewData["LeftTitle"] = "Tekrar hoş geldiniz.";
+    ViewData["LeftSub"] = "Hayvanlarınızın aşı takvimi ve randevuları sizi bekliyor.";
+}
+<h2 style="font-size:42px;font-weight:800">Giriş yap</h2>
+<p style="color:var(--mut);margin-top:8px">Randevularınıza ve hayvanlarınızın kayıtlarına ulaşın.</p>
+<form method="post" asp-action="Giris" asp-controller="Hesap" novalidate style="display:flex;flex-direction:column;gap:18px;margin-top:30px">
+    <input type="hidden" asp-for="ReturnUrl" />
+    <label class="f" for="Email">E-posta<input class="in" asp-for="Email" autocomplete="username" placeholder="ayse@ornek.com"><span asp-validation-for="Email" class="field-validation-error"></span></label>
+    <label class="f" for="Password">Şifre<input class="in" asp-for="Password" autocomplete="current-password"><span asp-validation-for="Password" class="field-validation-error"></span></label>
+    <button class="btn" type="submit" style="padding:16px;font-size:16px">Giriş yap</button>
+</form>
+<p style="margin-top:22px;font-size:15px;color:var(--mut)">Hesabınız yok mu? <a href="~/Hesap/Kayit" style="color:var(--red);font-weight:700">Üye ol</a></p>
+@if (Context.Request.Host.Host is "localhost" or "127.0.0.1")
+{
+    <div style="margin-top:30px;padding:18px;border-radius:18px;background:var(--blush);font-size:13px;line-height:1.7"><b>Demo hesapları (yalnızca geliştirme)</b><br>Admin: admin@vetpooint.example<br>Veteriner: elif@vetpooint.example<br>Üye: ayse@vetpooint.example<br><span class="hint">Şifre: Demo123!</span></div>
+}

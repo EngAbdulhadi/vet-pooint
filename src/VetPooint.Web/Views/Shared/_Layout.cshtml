@@ -1,0 +1,56 @@
+@inject VetPooint.Web.Services.CatalogQueries Catalog
+@{
+    var clinic = await Catalog.ClinicAsync();
+    var title = ViewData["Title"] as string;
+    var heading = ViewData["Heading"] as string ?? title;
+    var sub = ViewData["Sub"] as string;
+    var customHero = ViewData["CustomHero"] as bool? == true;
+    var showTop = ViewData["TopBar"] as bool? == true;
+}
+<!doctype html>
+<html lang="tr">
+<head>
+    <title>@(string.IsNullOrEmpty(title) ? clinic.Name : title + " – " + clinic.Name)</title>
+    <partial name="_Head" />
+</head>
+<body>
+<a class="skip" href="#icerik">İçeriğe geç</a>
+<partial name="_Sprite" />
+@if (showTop)
+{
+    <div style="background:var(--ink);color:#F3EEEC;font-size:13px"><div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px">
+        <span style="display:flex;align-items:center;gap:8px">@Ui.Icon("pin", 15)@clinic.Address</span>
+        <a href="@Ui.TelHref(clinic.Phone)" style="display:flex;align-items:center;gap:8px;font-weight:600">@Ui.Icon("ph", 15)@clinic.Phone</a></div></div>
+}
+@if (customHero)
+{
+    @RenderSection("Hero", required: true)
+}
+else
+{
+    <header style="position:relative;background:var(--red);color:#fff;overflow:hidden">
+        <div class="paws" style="position:absolute;left:0;top:0;bottom:0;width:44px" aria-hidden="true"></div>
+        <div class="paws" style="position:absolute;right:0;top:0;bottom:0;width:44px" aria-hidden="true"></div>
+        <div class="wrap hwrap" style="position:relative;padding-left:108px;padding-right:108px">
+            <partial name="_PublicNav" />
+            <div style="padding:34px 0 64px">
+                <h1 class="hero" style="font-size:64px;font-weight:800">@heading</h1>
+                @if (!string.IsNullOrEmpty(sub)) { <p style="font-size:19px;color:#FFE2E0;margin-top:14px;max-width:640px">@sub</p> }
+                @RenderSection("HeroExtra", required: false)
+            </div>
+        </div>
+    </header>
+}
+<main id="icerik" style="background:@(ViewData["Plain"] as bool? == true ? "#fff" : "var(--blush)");padding:@(ViewData["Pad"] ?? "48px 0 90px")">
+    <div class="wrap" style="@(ViewData["Narrow"] as bool? == true ? "max-width:1000px" : "")">
+        <partial name="_Flash" />
+        @RenderBody()
+    </div>
+</main>
+<footer style="background:var(--ink);color:#BDB6B9;padding:30px 0;font-size:14px"><div class="wrap" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
+    <a href="~/" aria-label="@clinic.Name"><partial name="_Wordmark" model="14" /></a>
+    <span>@clinic.Address · <a href="@Ui.TelHref(clinic.Phone)">@clinic.Phone</a></span></div></footer>
+<partial name="_Scripts" />
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

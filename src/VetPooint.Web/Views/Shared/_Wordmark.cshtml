@@ -1,0 +1,3 @@
+@model int
+@{ var h = (int)((Model <= 0 ? 16 : Model) * 1.45); }
+<img class="wm" src="~/img/wordmark.png" alt="VET POOINT" height="@h" width="@((int)(h * 7.25))" style="height:@(h)px;width:auto;display:block">

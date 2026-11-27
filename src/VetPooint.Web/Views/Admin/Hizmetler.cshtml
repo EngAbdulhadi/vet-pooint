@@ -1,0 +1,28 @@
+@model ServicesAdminVm
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Hizmetler";
+    ViewData["Sub"] = "Ad, süre ve ücret tanımları.";
+}
+<div class="card" style="padding:14px 14px 6px;overflow:hidden"><div style="overflow-x:auto"><table class="tbl">
+    <thead><tr><th>HİZMET</th><th>KATEGORİ</th><th>SÜRE</th><th>ÜCRET</th><th>AÇIKLAMA</th><th>İŞLEMLER</th></tr></thead><tbody>
+    @foreach (var s in Model.Services)
+    {
+        <tr><td><b>@s.Name</b></td><td>@s.Category</td><td>@s.DurationMinutes dk</td><td>@Ui.Money(s.Price, s.Currency)</td><td style="white-space:normal">@s.Description</td>
+            <td><a class="btn s l" href="~/Admin/Hizmetler?duzenle=@s.Id">@Ui.Icon("edt", 14)Düzenle</a>
+                <form method="post" asp-action="HizmetSil" asp-route-id="@s.Id" class="inline" onsubmit="return confirm('@s.Name silinsin mi?')"><button class="btn s r" type="submit">@Ui.Icon("trs", 14)Sil</button></form></td></tr>
+    }</tbody></table></div></div>
+<form method="post" asp-action="HizmetKaydet" asp-controller="Admin" class="card">
+    <h2 style="font-size:30px;font-weight:800;margin-bottom:20px">@(Model.Editing ? "Hizmeti düzenle" : "Yeni hizmet")</h2>
+    <input type="hidden" asp-for="Form.Id" />
+    <div asp-validation-summary="ModelOnly" class="flash err"></div>
+    <div class="grid3">
+        <label class="f">Hizmet adı<input class="in" asp-for="Form.Name"><span asp-validation-for="Form.Name" class="field-validation-error"></span></label>
+        <label class="f">Süre (dakika)<input class="in" asp-for="Form.DurationMinutes" type="number" min="5" max="240"><span asp-validation-for="Form.DurationMinutes" class="field-validation-error"></span></label>
+        <label class="f">Ücret (₺)<input class="in" asp-for="Form.Price" inputmode="decimal"><span asp-validation-for="Form.Price" class="field-validation-error"></span></label>
+        <label class="f">Kategori<input class="in" asp-for="Form.Category"></label>
+        <label class="f" style="grid-column:span 2">Açıklama<input class="in" asp-for="Form.Description"></label>
+    </div>
+    <p class="hint" style="margin-top:14px">Süre, randevu çakışma kontrolünde kullanılır. Randevu oluşturulurken ücret ve süre randevuya kopyalanır; sonradan fiyat değişse eski randevular değişmez.</p>
+    <div style="margin-top:20px;display:flex;gap:10px"><button class="btn" type="submit">Kaydet</button>@if (Model.Editing) { <a class="btn l" href="~/Admin/Hizmetler">Vazgeç</a> }</div>
+</form>

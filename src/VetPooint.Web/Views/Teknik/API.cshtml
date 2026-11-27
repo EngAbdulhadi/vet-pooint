@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "REST API";
+    ViewData["Sub"] = "DTO kullanılır; entity doğrudan dönmez. Sorgular LINQ ile yazılır, durum kodları anlamına uygun, oturum çerezle taşınır.";
+    var rows = new (string M, string P, string A, string S)[]
+    {
+        ("POST", "/api/auth/giris", "Herkes", "200 · 401"), ("POST", "/api/auth/kayit", "Herkes", "201 · 400 · 409"),
+        ("GET", "/api/hizmetler", "Herkes", "200"), ("POST", "/api/hizmetler", "Admin", "201 · 400 · 401 · 403"), ("PUT", "/api/hizmetler/{id}", "Admin", "200 · 400 · 404"), ("DELETE", "/api/hizmetler/{id}", "Admin", "204 · 404"),
+        ("GET", "/api/veterinerler", "Herkes", "200"), ("POST", "/api/veterinerler", "Admin", "201 · 400 · 409"),
+        ("GET", "/api/hayvanlar", "Üye (kendi) · Veteriner (hastaları) · Admin", "200 · 401"), ("POST", "/api/hayvanlar", "Üye · Admin", "201 · 400"),
+        ("GET", "/api/hayvanlar/{id}", "Sahibi · hekimi · Admin", "200 · 403 · 404"), ("POST", "/api/hayvanlar/{id}/asilar", "Veteriner · Admin", "201 · 400 · 403"),
+        ("GET", "/api/randevular/musait", "Herkes", "200 · 404"), ("POST", "/api/randevular", "Üye · Admin", "201 · 400 · 409"),
+        ("PUT", "/api/randevular/{id}/onayla", "Veteriner · Admin", "200 · 403 · 409"), ("PUT", "/api/randevular/{id}/reddet", "Veteriner · Admin", "200 · 400"),
+        ("PUT", "/api/randevular/{id}/tamamla", "Veteriner · Admin", "200 · 409"), ("DELETE", "/api/randevular/{id}", "Sahibi · Admin", "204 · 403 · 409"),
+        ("GET", "/api/raporlar/hizmetler", "Admin", "200 · 403")
+    };
+}
+<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+    <div class="card" style="flex:3 1 640px;padding:14px 14px 6px;overflow:hidden"><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>YÖNTEM</th><th>UÇ NOKTA</th><th>YETKİ</th><th>DURUM KODLARI</th></tr></thead><tbody>
+        @foreach (var r in rows) { <tr><td><span class="bd b-t">@r.M</span></td><td><code>@r.P</code></td><td>@r.A</td><td>@r.S</td></tr> }
+    </tbody></table></div></div>
+    <div class="card" style="flex:2 1 420px;background:var(--ink);color:#F3EEE9"><div style="font-size:13px;color:#B9B2B5;margin-bottom:10px">POST /api/randevular</div><pre style="margin:0;font-size:13px;line-height:1.7;white-space:pre-wrap">{ "hizmetId": "…", "hekimId": "…", "hayvanId": "…",
+  "baslangic": "2026-12-10T11:30:00Z" }
+
+201 Created
+{ "id": "…", "status": "Pending", … }
+
+409 Conflict
+{ "hata": "Bu saat dolu; başka bir saat seçin." }</pre></div>
+</div>

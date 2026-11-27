@@ -1,0 +1,64 @@
+@model PetDetailVm
+@{
+    var p = Model.Pet;
+    ViewData["Title"] = p.Name;
+    ViewData["Heading"] = p.Name;
+    ViewData["Sub"] = $"{p.SpeciesLabel}{(string.IsNullOrWhiteSpace(p.Breed) ? "" : " · " + p.Breed)} · {p.AgeText}{(p.WeightKg != null ? " · " + p.WeightKg.Value.ToString("0.#", new System.Globalization.CultureInfo("tr-TR")) + " kg" : "")} · Sahibi: {p.OwnerName}";
+    ViewData["Active"] = "h";
+}
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px">
+    <a class="btn s l" href="@Model.BackUrl">← Geri</a>
+    @if (Model.CanEdit) { <a class="btn s k" href="~/Randevu/Yeni?hayvan=@p.Id">@Ui.Icon("cal", 14)Randevu al</a><a class="btn s l" href="~/Hayvanlarim/Duzenle/@p.Id">@Ui.Icon("edt", 14)Düzenle</a> }
+</div>
+<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+    <div class="card" style="flex:3 1 560px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px;flex-wrap:wrap"><h2 style="font-size:32px;font-weight:800">Aşı geçmişi</h2><span class="bd @Model.Summary.Css">@Ui.Icon("syr", 13)@Model.Summary.Text</span></div>
+        <div style="display:flex;flex-direction:column;gap:20px">
+            @foreach (var v in Model.Vaccines)
+            {
+                var upcoming = v.NextDueOn != null && v.NextDueOn.Value >= DateOnly.FromDateTime(DateTime.Today);
+                <div style="display:flex;gap:18px;align-items:flex-start">
+                    <span style="width:40px;height:40px;border-radius:50%;background:#DDF3E5;color:#17653A;display:flex;align-items:center;justify-content:center;flex:none">@Ui.Icon("ok", 18)</span>
+                    <div style="flex:1;padding-bottom:22px;border-bottom:1px solid var(--line)">
+                        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b style="font-size:18px">@v.VaccineName</b><span style="color:var(--mut)">@v.AdministeredOn.ToString("dd.MM.yyyy")</span></div>
+                        <p style="color:var(--mut);font-size:14px;margin-top:2px">@(v.StaffName != null ? "Uygulayan: " + v.StaffName : "")@(v.NextDueOn != null ? " · Sonraki: " + v.NextDueOn.Value.ToString("dd.MM.yyyy") : "")</p>
+                        @if (!string.IsNullOrWhiteSpace(v.Notes)) { <p style="font-size:14px;margin-top:4px">@v.Notes</p> }
+                        @if (Model.CanAddVaccine)
+                        {
+                            <form method="post" asp-action="AsiSil" asp-route-id="@v.Id" asp-route-petId="@p.Id" class="inline" onsubmit="return confirm('Aşı kaydı silinsin mi?')"><button class="btn s r" type="submit" style="margin-top:8px">@Ui.Icon("trs", 14)Sil</button></form>
+                        }
+                    </div>
+                </div>
+            }
+            @if (!Model.Vaccines.Any()) { <p style="color:var(--mut)">Henüz aşı kaydı yok.</p> }
+        </div>
+        @if (Model.CanAddVaccine)
+        {
+            <form method="post" asp-action="AsiEkle" asp-controller="Hayvanlarim" style="margin-top:28px;padding-top:24px;border-top:2px solid var(--line)">
+                <h3 style="font-size:24px;font-weight:800;margin-bottom:16px">Aşı kaydı ekle</h3>
+                <input type="hidden" name="PetId" value="@p.Id" />
+                <div class="grid3">
+                    <label class="f">Aşı adı<input class="in" name="VaccineName" required maxlength="120"></label>
+                    <label class="f">Uygulama tarihi<input class="in" type="date" name="AdministeredOn" required></label>
+                    <label class="f">Sonraki aşı tarihi<input class="in" type="date" name="NextDueOn"></label>
+                </div>
+                <label class="f" style="margin-top:14px">Not<input class="in" name="Notes" maxlength="500"></label>
+                <button class="btn" type="submit" style="margin-top:16px">Aşı kaydını kaydet</button>
+            </form>
+        }
+    </div>
+    <div style="flex:2 1 380px;display:flex;flex-direction:column;gap:24px">
+        <div class="card"><h2 style="font-size:28px;font-weight:800">Yaklaşan randevu</h2>
+            @if (Model.Next != null)
+            {
+                <div style="margin-top:18px;padding:20px;border-radius:20px;background:var(--blush)"><div class="d" style="font-size:34px;font-weight:800">@Ui.DayShort(Model.Next.StartLocal)</div><p style="margin-top:4px">@Ui.Time(Model.Next.StartLocal) · @Model.Next.ServiceName · @Model.Next.DurationMinutes dk</p><p style="color:var(--mut);font-size:14px">@Model.Next.StaffName · @Ui.Money(Model.Next.Price, Model.Next.Currency)</p><div style="margin-top:12px">@Ui.Status(Model.Next.Status)</div></div>
+            }
+            else { <p style="color:var(--mut);margin-top:12px">Yaklaşan randevu yok.</p> }
+        </div>
+        @if (Model.LastNote != null)
+        {
+            <div class="card" style="background:var(--ink);color:#fff"><h2 style="font-size:28px;font-weight:800">Son muayene notu</h2><p style="color:#D7D1D3;margin-top:14px">@Ui.Day(Model.LastNote.StartLocal) · @Model.LastNote.StaffName</p><p style="margin-top:10px;line-height:1.6">@Model.LastNote.VetNotes</p></div>
+        }
+        @if (!string.IsNullOrWhiteSpace(p.Notes)) { <div class="card"><h2 style="font-size:24px;font-weight:800">Notlar</h2><p style="margin-top:10px">@p.Notes</p></div> }
+    </div>
+</div>

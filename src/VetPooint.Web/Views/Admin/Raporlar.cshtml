@@ -1,0 +1,23 @@
+@model ReportVm
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Raporlar";
+    ViewData["Sub"] = Model.Month.ToString("MMMM yyyy", new System.Globalization.CultureInfo("tr-TR")) + " · hizmet bazında randevu sayısı ve ciro.";
+    var max = Math.Max(1, Model.Rows.Any() ? Model.Rows.Max(r => r.Count) : 1);
+    var prev = Model.Month.AddMonths(-1); var nextM = Model.Month.AddMonths(1);
+}
+@section Actions {
+    <a class="btn s l" href="~/Admin/Raporlar?yil=@prev.Year&ay=@prev.Month">← Önceki ay</a> <a class="btn s l" href="~/Admin/Raporlar?yil=@nextM.Year&ay=@nextM.Month">Sonraki ay →</a>
+}
+<div class="card"><h2 style="font-size:28px;font-weight:800;margin-bottom:22px">Hizmete göre randevu sayısı</h2>
+    <div style="display:flex;flex-direction:column;gap:14px">
+        @foreach (var r in Model.Rows)
+        {
+            <div style="display:flex;align-items:center;gap:16px;font-size:15px"><span style="width:170px">@r.ServiceName</span><div style="flex:1;height:18px;border-radius:0 6px 6px 0;background:#F3EAE8"><div style="width:@(r.Count * 100 / max)%;height:18px;border-radius:0 6px 6px 0;background:var(--red)"></div></div><b style="width:36px;text-align:right">@r.Count</b></div>
+        }
+        @if (!Model.Rows.Any()) { <p style="color:var(--mut)">Bu ay için tamamlanmış randevu yok.</p> }
+    </div></div>
+<div class="card" style="padding:14px 14px 6px;overflow:hidden"><table class="tbl"><thead><tr><th>HİZMET</th><th>RANDEVU SAYISI</th><th>TOPLAM CİRO</th></tr></thead><tbody>
+    @foreach (var r in Model.Rows) { <tr><td><b>@r.ServiceName</b></td><td>@r.Count</td><td>@Ui.Money(r.Total)</td></tr> }
+    </tbody></table></div>
+<div class="card" style="background:var(--ink);color:#fff;font-size:14px;line-height:1.7"><b>LINQ sorgusu</b><br><code>db.Appointments.Where(a =&gt; a.Status == Completed).GroupBy(a =&gt; a.ServiceId).Select(g =&gt; new { g.Key, Count = g.Count(), Total = g.Sum(x =&gt; x.Price) })</code><br><span style="color:#B9B2B5">Uç nokta: GET /api/raporlar/hizmetler · yalnızca Admin</span></div>

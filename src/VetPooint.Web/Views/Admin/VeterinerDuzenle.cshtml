@@ -1,0 +1,43 @@
+@model VetEditVm
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = Model.IsNew ? "Yeni veteriner" : "Veteriner düzenle";
+    ViewData["Sub"] = "Hesap ‘Veteriner’ rolüyle oluşturulur; hekim yalnızca kendi randevularını görür.";
+    string[] days = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+    var f = Model.Form;
+}
+<form method="post" asp-action="VeterinerKaydet" asp-controller="Admin" class="card">
+    <input type="hidden" asp-for="Form.Id" />
+    <div asp-validation-summary="ModelOnly" class="flash err"></div>
+    <div class="grid3">
+        <label class="f">Ad soyad<input class="in" asp-for="Form.Name"><span asp-validation-for="Form.Name" class="field-validation-error"></span></label>
+        <label class="f">Ünvan<input class="in" name="Form.Title" value="@f.Title"></label>
+        <label class="f">Uzmanlık<input class="in" name="Form.Specialty" value="@f.Specialty"></label>
+        <label class="f">Telefon<input class="in" name="Form.Phone" value="@f.Phone"></label>
+        @if (Model.IsNew)
+        {
+            <label class="f">Giriş e-postası<input class="in" type="email" name="Form.Email" value="@f.Email" required><span class="field-validation-error" data-valmsg-for="Email"></span></label>
+            <label class="f">İlk şifre<input class="in" type="password" name="Form.Password" required minlength="8"><span class="hint">En az 8 karakter; büyük/küçük harf ve rakam.</span></label>
+        }
+        else { <label class="f">Giriş e-postası<input class="in" value="@f.Email" disabled></label> }
+    </div>
+    <label class="f" style="margin-top:18px">Kısa tanıtım<textarea class="in" name="Form.Bio" rows="2">@f.Bio</textarea></label>
+    <h3 style="font-size:22px;font-weight:800;margin-top:26px">Verdiği hizmetler</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        @foreach (var s in Model.Services)
+        {
+            <label class="chip" style="cursor:pointer"><input type="checkbox" name="Form.ServiceIds" value="@s.Id" @(f.ServiceIds.Contains(s.Id) ? "checked" : null) style="accent-color:var(--red)">@s.Name</label>
+        }
+    </div>
+    <h3 style="font-size:22px;font-weight:800;margin-top:26px">Çalışma saatleri</h3>
+    <p class="hint">Boş bırakılan gün kapalı sayılır. Saat biçimi SS:dd (örn. 09:00).</p>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:12px">
+        @for (var d = 0; d < 7; d++)
+        {
+            <div><b style="font-size:13px">@days[d]</b>
+                <input class="in" style="margin-top:6px;padding:9px 10px" name="Form.HoursStart[@d]" value="@f.HoursStart[d]" placeholder="09:00" pattern="([01]?\d|2[0-3]):[0-5]\d" aria-label="@days[d] başlangıç">
+                <input class="in" style="margin-top:6px;padding:9px 10px" name="Form.HoursEnd[@d]" value="@f.HoursEnd[d]" placeholder="18:00" pattern="([01]?\d|2[0-3]):[0-5]\d" aria-label="@days[d] bitiş"></div>
+        }
+    </div>
+    <div style="display:flex;gap:10px;margin-top:26px"><button class="btn" type="submit">Kaydet</button><a class="btn l" href="~/Admin/Veterinerler">Vazgeç</a></div>
+</form>

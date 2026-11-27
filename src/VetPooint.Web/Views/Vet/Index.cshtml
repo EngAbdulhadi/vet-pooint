@@ -1,0 +1,51 @@
+@model VetPanelVm
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Bugünüm";
+    ViewData["Sub"] = "Kararlarınızı bekleyen randevular ve günün programı. Sadece sizin randevularınızı görürsünüz.";
+    var d = Model.Dash;
+    var sel = Model.Selected;
+    var done = d.Today.Count(a => a.Status == AppointmentStatus.Completed);
+    var next = d.Today.Where(a => a.Status == AppointmentStatus.Confirmed && a.StartUtc > DateTime.UtcNow).OrderBy(a => a.StartUtc).FirstOrDefault();
+}
+<div class="grid4">
+    <partial name="_Kpi" model='("Bugünkü randevu", d.TodayCount.ToString(), "var(--ink)")' />
+    <partial name="_Kpi" model='("Onay bekleyen", d.PendingCount.ToString(), "var(--red)")' />
+    <partial name="_Kpi" model='("Tamamlanan", done.ToString(), "#17653A")' />
+    <partial name="_Kpi" model='("Sıradaki", next != null ? Ui.Time(next.StartLocal) : "—", "var(--ink)")' />
+</div>
+<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+    <div class="card" style="flex:3 1 520px"><h2 style="font-size:30px;font-weight:800;margin-bottom:22px">Bugünün programı</h2>
+        @foreach (var a in d.Today)
+        {
+            var cur = sel?.Id == a.Id;
+            <div style="display:flex;gap:18px;align-items:stretch">
+                <div style="flex:0 0 64px;text-align:right;font-weight:700;padding-top:14px">@Ui.Time(a.StartLocal)</div>
+                <div style="width:14px;display:flex;flex-direction:column;align-items:center"><span style="width:14px;height:14px;border-radius:50%;margin-top:18px;background:@(cur ? "var(--red)" : a.Status == AppointmentStatus.Completed ? "#17653A" : "#fff");box-shadow:inset 0 0 0 2.5px @(cur ? "var(--red)" : a.Status == AppointmentStatus.Completed ? "#17653A" : "#CFC4C2")"></span><span style="flex:1;width:2px;background:var(--line)"></span></div>
+                <a href="~/Vet?secili=@a.Id" style="flex:1;margin-bottom:12px;padding:16px 20px;border-radius:20px;background:@(cur ? "var(--blush)" : "#fff");box-shadow:@(cur ? "inset 0 0 0 2px var(--red)" : "inset 0 0 0 1.5px var(--line)")">
+                    <span style="display:flex;justify-content:space-between;gap:10px"><b style="font-size:18px">@a.PetName <span style="color:var(--mut);font-weight:500;font-size:14px">· @a.CustomerName</span></b>@Ui.Status(a.Status)</span>
+                    <span style="display:block;color:var(--mut);font-size:14px;margin-top:2px">@a.ServiceName · @a.DurationMinutes dk</span></a>
+            </div>
+        }
+        @if (!d.Today.Any()) { <p style="color:var(--mut)">Bugün randevunuz yok.</p> }
+    </div>
+    <div style="flex:2 1 400px;display:flex;flex-direction:column;gap:24px">
+        <div class="card"><h2 style="font-size:28px;font-weight:800">Onay bekleyenler</h2><partial name="_PendingList" model='((IReadOnlyList<AppointmentDto>)d.Pending, "/Vet")' /></div>
+        @if (sel != null)
+        {
+            <div class="card" style="background:var(--ink);color:#fff"><h2 style="font-size:28px;font-weight:800">Muayene notu · @sel.PetName</h2>
+                <p style="color:#B9B2B5;font-size:14px;margin-top:6px">@sel.ServiceName · @Ui.DayShort(sel.StartLocal) @Ui.Time(sel.StartLocal) · @Ui.Status(sel.Status)</p>
+                @if (!string.IsNullOrWhiteSpace(sel.Reason)) { <p style="margin-top:8px;font-size:14px">Sahibinin notu: @sel.Reason</p> }
+                <form method="post" asp-controller="Vet" asp-action="NotKaydet" asp-route-id="@sel.Id">
+                    <textarea class="in" name="notlar" style="margin-top:16px;height:110px" maxlength="2000" placeholder="Bulgular, tanı, tedavi…">@sel.VetNotes</textarea>
+                    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn" type="submit">Notu kaydet</button>
+                        @if (sel.PetId != null) { <a class="btn o" href="~/Hayvanlarim/Detay/@sel.PetId">@Ui.Icon("syr", 16)Aşı kaydı ekle</a> }</div>
+                </form>
+                @if (sel.Status == AppointmentStatus.Confirmed)
+                {
+                    <form method="post" asp-controller="Vet" asp-action="Tamamla" asp-route-id="@sel.Id" style="margin-top:14px"><input type="hidden" name="version" value="@sel.StatusVersion" /><button class="btn w" type="submit">Muayeneyi tamamla</button></form>
+                }
+            </div>
+        }
+    </div>
+</div>

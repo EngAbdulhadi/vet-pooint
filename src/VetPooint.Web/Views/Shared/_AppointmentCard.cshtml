@@ -1,0 +1,23 @@
+@model AppointmentDto
+@{
+    var a = Model;
+    var canCancel = a.Status is AppointmentStatus.Pending or AppointmentStatus.Confirmed && a.StartUtc > DateTime.UtcNow;
+    var canMove = canCancel;
+}
+<div class="card" style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:22px 28px">
+    <div style="flex:0 0 78px;text-align:center;padding:10px 0;border-radius:18px;background:var(--blush)"><div class="d" style="font-size:34px;font-weight:800;color:var(--red)">@a.StartLocal.ToString("dd")</div><div style="font-size:13px;color:var(--deep);font-weight:600">@a.StartLocal.ToString("MMM", new System.Globalization.CultureInfo("tr-TR"))</div></div>
+    <div style="flex:1 1 300px"><h3 style="font-size:24px;font-weight:800"><a href="~/Randevu/Detay/@a.Id">@a.PetName · @a.ServiceName</a></h3><p style="color:var(--mut);margin-top:4px">@a.StaffName · @Ui.Time(a.StartLocal) · @Ui.Money(a.Price, a.Currency)</p>
+        @if (a.Status == AppointmentStatus.Rejected && !string.IsNullOrWhiteSpace(a.RejectionReason)) { <p style="color:var(--deep);font-size:14px;margin-top:4px">Ret nedeni: @a.RejectionReason</p> }
+    </div>
+    @Ui.Status(a.Status)
+    <div style="display:flex;gap:8px">
+        @if (canMove) { <a class="btn s l" href="~/Randevu/Yeni?degistir=@a.Id">Saati değiştir</a> }
+        @if (canCancel)
+        {
+            <form method="post" asp-controller="Randevu" asp-action="Iptal" asp-route-id="@a.Id" class="inline" onsubmit="return confirm('Bu randevuyu iptal etmek istiyor musunuz?')">
+                <input type="hidden" name="version" value="@a.StatusVersion" />
+                <button class="btn s r" type="submit">İptal et</button>
+            </form>
+        }
+    </div>
+</div>

@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "MCP sunucusu";
+    ViewData["Sub"] = "Altı araç, ikisi yazma. Araçlar REST ile aynı servis katmanını ve yetki kurallarını kullanır; kuralları atlamaz.";
+    var tools = new (string N, string K, string D)[]
+    {
+        ("hizmetleri_listele", "Okuma", "Hizmetleri, sürelerini ve ücretlerini listeler."),
+        ("musait_saatleri_getir", "Okuma", "hizmet_id, tarih, (hekim_id) → hekim bazında boş saatler."),
+        ("hayvanlarimi_listele", "Okuma", "Oturum sahibinin erişebildiği hayvanlar."),
+        ("randevularimi_listele", "Okuma", "Oturum sahibinin erişebildiği randevular."),
+        ("randevu_olustur", "Yazma", "hizmet_id, hekim_id, hayvan_id, baslangic → “Bekliyor” randevu; çakışmada hata döner."),
+        ("randevu_iptal_et", "Yazma", "randevu_id → kendi randevusunu iptal eder.")
+    };
+}
+<div style="display:flex;gap:20px;flex-wrap:wrap">
+    @foreach (var t in tools) { <div class="card" style="flex:1 1 280px"><span class="bd @(t.K == "Yazma" ? "b-r" : "b-o")">@t.K</span><h3 style="font-size:20px;margin:14px 0 8px"><code>@t.N</code></h3><p style="color:var(--mut);font-size:15px">@t.D</p></div> }
+</div>
+<div class="card" style="background:var(--ink);color:#F3EEE9;margin-top:24px"><div style="font-size:13px;color:#B9B2B5;margin-bottom:10px">POST /mcp · Authorization: Bearer &lt;API anahtarı&gt;</div><pre style="margin:0;font-size:13px;line-height:1.7;white-space:pre-wrap">{ "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+  "params": { "name": "randevu_olustur", "arguments": {
+    "hizmet_id": "…", "hekim_id": "…", "hayvan_id": "…", "baslangic": "2026-12-10T11:30:00Z" } } }</pre></div>

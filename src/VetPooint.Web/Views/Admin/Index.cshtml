@@ -1,0 +1,32 @@
+@model VetPanelVm
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Panel";
+    ViewData["Sub"] = "Klinik özeti: bugünkü işler, bekleyen onaylar ve son bir haftanın yoğunluğu.";
+    var d = Model.Dash;
+    var max = Math.Max(1, d.Last7Days.Max(x => x.Count));
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+}
+<div class="grid4">
+    <partial name="_Kpi" model='("Bugünkü randevu", d.TodayCount.ToString(), "var(--ink)")' />
+    <partial name="_Kpi" model='("Onay bekleyen", d.PendingCount.ToString(), "var(--red)")' />
+    <partial name="_Kpi" model='("Kayıtlı üye", d.MemberCount.ToString(), "var(--ink)")' />
+    <partial name="_Kpi" model='("Bu ay ciro", Ui.Money(d.MonthRevenue), "var(--ink)")' />
+</div>
+<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+    <div class="card" style="flex:3 1 520px"><h2 style="font-size:28px;font-weight:800">Son 7 günde randevu</h2><p style="color:var(--mut);font-size:14px;margin-top:4px">Günlük toplam (iptal ve reddedilenler hariç). Bugün koyu kırmızı.</p>
+        <div style="height:230px;margin-top:22px;display:flex;border-bottom:2px solid var(--ink)">
+            @for (var i = 0; i < d.Last7Days.Count; i++)
+            {
+                var (day, count) = d.Last7Days[i];
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%"><b style="font-size:13px;margin-bottom:6px">@count</b><div style="width:34px;height:@(count * 190 / max + 2)px;background:@(i == d.Last7Days.Count - 1 ? "var(--red)" : "#E9A3A6");border-radius:6px 6px 0 0" title="@day.ToString("d MMMM", tr): @count randevu"></div></div>
+            }
+        </div>
+        <div style="display:flex;margin-top:8px;font-size:13px;color:var(--mut)">@foreach (var (day, _) in d.Last7Days) { <span style="flex:1;text-align:center">@day.ToString("d MMM", tr)</span> }</div>
+    </div>
+    <div class="card" style="flex:2 1 380px"><h2 style="font-size:28px;font-weight:800">Onay bekleyenler</h2><partial name="_PendingList" model='((IReadOnlyList<AppointmentDto>)d.Pending.Take(5).ToList(), "/Admin")' /><a class="btn s k" href="~/Admin/Randevular?durum=Pending" style="margin-top:16px">Tümünü yönet</a></div>
+</div>
+<div class="card" style="padding:14px 14px 6px;overflow:hidden"><h2 style="font-size:24px;font-weight:800;padding:10px 14px">Bugünün randevuları</h2><div style="overflow-x:auto"><table class="tbl">
+    <thead><tr><th>SAAT</th><th>HAYVAN · SAHİBİ</th><th>HİZMET</th><th>HEKİM</th><th>DURUM</th></tr></thead><tbody>
+    @foreach (var a in d.Today) { <tr><td>@Ui.Time(a.StartLocal)</td><td><b>@a.PetName</b> · @a.CustomerName</td><td>@a.ServiceName</td><td>@a.StaffName</td><td>@Ui.Status(a.Status)</td></tr> }
+    </tbody></table></div>@if (!d.Today.Any()) { <p style="padding:18px;color:var(--mut)">Bugün için randevu yok.</p> }</div>

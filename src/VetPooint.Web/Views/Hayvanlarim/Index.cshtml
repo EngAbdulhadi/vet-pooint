@@ -1,0 +1,53 @@
+@model PetsVm
+@{
+    ViewData["Title"] = "Hayvanlarım";
+    ViewData["Sub"] = "Her hayvanın ayrı bir dosyası var. Sadece sizin hayvanlarınızı görürsünüz.";
+    ViewData["Active"] = "h";
+    var i = 0;
+    var confirm = Model.Pets.FirstOrDefault(p => p.Pet.Id == Model.ConfirmDelete);
+}
+<div style="display:flex;gap:20px;flex-wrap:wrap">
+    @foreach (var item in Model.Pets)
+    {
+        var p = item.Pet;
+        <div class="card" style="flex:1 1 300px;display:flex;flex-direction:column;gap:16px">
+            <div style="display:flex;align-items:center;gap:16px"><span class="av" style="width:72px;height:72px;background:@Ui.Color(i++);font-size:30px">@p.Name[..1].ToUpper()</span>
+                <div><h3 style="font-size:30px;font-weight:800">@p.Name</h3><p style="color:var(--mut)">@p.SpeciesLabel@(string.IsNullOrWhiteSpace(p.Breed) ? "" : " · " + p.Breed)</p></div></div>
+            <p style="font-size:14px;color:var(--mut)">@p.AgeText@(p.WeightKg != null ? " · " + p.WeightKg.Value.ToString("0.#", new System.Globalization.CultureInfo("tr-TR")) + " kg" : "")@(p.BirthDate != null ? " · Doğum " + p.BirthDate.Value.ToString("MM.yyyy") : "")</p>
+            <span class="bd @item.Summary.Css" style="align-self:flex-start">@Ui.Icon("syr", 13)@item.Summary.Text</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto">
+                <a class="btn s k" href="~/Hayvanlarim/Detay/@p.Id">Dosyayı aç</a>
+                <a class="btn s l" href="~/Hayvanlarim/Duzenle/@p.Id">@Ui.Icon("edt", 14)Düzenle</a>
+                <a class="btn s r" href="~/Hayvanlarim?sil=@p.Id">@Ui.Icon("trs", 14)Sil</a>
+            </div>
+        </div>
+    }
+    @if (!Model.Pets.Any()) { <div class="card" style="flex:1 1 100%"><p>Henüz hayvan eklemediniz. Aşağıdaki formdan ilk hayvanınızı ekleyin.</p></div> }
+</div>
+
+@if (confirm != null)
+{
+    <div class="card" style="margin-top:20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;border:2px solid var(--rose)" role="alertdialog">
+        <span style="color:var(--red)">@Ui.Icon("alr", 28)</span>
+        <p style="flex:1 1 400px"><b>@confirm.Pet.Name silinsin mi?</b> Hayvan listenizden kaldırılır. Bu işlem geri alınamaz.</p>
+        <a class="btn r" href="~/Hayvanlarim">Vazgeç</a>
+        <form method="post" asp-action="Sil" asp-route-id="@confirm.Pet.Id" class="inline"><button class="btn" type="submit">Evet, sil</button></form>
+    </div>
+}
+
+<div class="card" style="margin-top:28px;padding:36px" id="yeni">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px"><span style="width:44px;height:44px;border-radius:14px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center">@Ui.Icon("plus", 22)</span><h2 style="font-size:32px;font-weight:800">Yeni hayvan ekle</h2></div>
+    <form method="post" asp-action="Ekle" asp-controller="Hayvanlarim">
+        <div class="grid4">
+            <label class="f">Adı<input class="in" asp-for="NewPet.Name"><span asp-validation-for="NewPet.Name" class="field-validation-error"></span></label>
+            <label class="f">Tür<select class="in" asp-for="NewPet.Species"><option value="Cat">Kedi</option><option value="Dog">Köpek</option><option value="Bird">Kuş</option><option value="Rabbit">Tavşan</option><option value="Other">Diğer</option></select></label>
+            <label class="f">Irk<input class="in" asp-for="NewPet.Breed"><span asp-validation-for="NewPet.Breed" class="field-validation-error"></span></label>
+            <label class="f">Cinsiyet<select class="in" asp-for="NewPet.Gender"><option value="Unknown">Belirtilmedi</option><option value="Male">Erkek</option><option value="Female">Dişi</option></select></label>
+            <label class="f">Doğum tarihi<input class="in" type="date" asp-for="NewPet.BirthDate"><span asp-validation-for="NewPet.BirthDate" class="field-validation-error"></span></label>
+            <label class="f">Kilo (kg)<input class="in" asp-for="NewPet.WeightKg" inputmode="decimal"><span asp-validation-for="NewPet.WeightKg" class="field-validation-error"></span></label>
+            <label class="f" style="grid-column:span 2">Renk / ayırt edici özellik<input class="in" asp-for="NewPet.Color"><span asp-validation-for="NewPet.Color" class="field-validation-error"></span></label>
+        </div>
+        <label class="f" style="margin-top:18px">Notlar<textarea class="in" asp-for="NewPet.Notes" rows="2"></textarea><span asp-validation-for="NewPet.Notes" class="field-validation-error"></span></label>
+        <div style="display:flex;gap:10px;margin-top:24px"><button class="btn" type="submit">Hayvanı kaydet</button></div>
+    </form>
+</div>

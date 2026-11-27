@@ -1,0 +1,23 @@
+@model PetFormVm
+@{
+    ViewData["Title"] = "Hayvanı düzenle";
+    ViewData["Active"] = "h";
+    ViewData["Narrow"] = true;
+}
+<div class="card" style="padding:36px">
+    <h2 style="font-size:32px;font-weight:800;margin-bottom:24px">@Model.Form.Name</h2>
+    <form method="post" asp-action="Duzenle" asp-controller="Hayvanlarim" asp-route-id="@Model.PetId">
+        <div asp-validation-summary="ModelOnly" class="flash err"></div>
+        <div class="grid3">
+            <label class="f">Adı<input class="in" asp-for="Form.Name"><span asp-validation-for="Form.Name" class="field-validation-error"></span></label>
+            <label class="f">Tür<select class="in" asp-for="Form.Species"><option value="Cat">Kedi</option><option value="Dog">Köpek</option><option value="Bird">Kuş</option><option value="Rabbit">Tavşan</option><option value="Other">Diğer</option></select></label>
+            <label class="f">Irk<input class="in" asp-for="Form.Breed"></label>
+            <label class="f">Cinsiyet<select class="in" asp-for="Form.Gender"><option value="Unknown">Belirtilmedi</option><option value="Male">Erkek</option><option value="Female">Dişi</option></select></label>
+            <label class="f">Doğum tarihi<input class="in" type="date" asp-for="Form.BirthDate"></label>
+            <label class="f">Kilo (kg)<input class="in" asp-for="Form.WeightKg" inputmode="decimal"><span asp-validation-for="Form.WeightKg" class="field-validation-error"></span></label>
+            <label class="f">Renk<input class="in" asp-for="Form.Color"></label>
+        </div>
+        <label class="f" style="margin-top:18px">Notlar<textarea class="in" asp-for="Form.Notes" rows="3"></textarea></label>
+        <div style="display:flex;gap:10px;margin-top:24px"><button class="btn" type="submit">Kaydet</button><a class="btn l" href="~/Hayvanlarim/Detay/@Model.PetId">Vazgeç</a></div>
+    </form>
+</div>

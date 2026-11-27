@@ -1,0 +1,42 @@
+@inject VetPooint.Web.Services.CatalogQueries Catalog
+@{
+    var active = ViewData["Active"] as string ?? "";
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var role = User.GetRole();
+    string Style(string key) => active == key ? "font-weight:700;font-size:15px;padding:6px 0;box-shadow:0 3px 0 #fff" : "font-weight:500;font-size:15px;padding:6px 0";
+}
+<nav class="pnav" style="display:flex;align-items:center;gap:30px;padding:20px 0;flex-wrap:wrap" aria-label="Menü">
+    <a href="~/" style="display:flex;align-items:center;gap:12px"><img src="~/img/logo.png" width="55" height="48" alt="" style="display:block"><partial name="_Wordmark" model="17" /></a>
+    <span style="flex:1"></span>
+    <button type="button" id="navBtn" class="navbtn" aria-label="Menü" aria-controls="navLinks" aria-expanded="false">@Ui.Icon("menu", 24)</button>
+    <div id="navLinks" class="navlinks">
+    <partial name="_Lang" />
+    @if (isAuth && role == Roles.Member)
+    {
+        <a href="~/Hayvanlarim" style="@Style("h")">Hayvanlarım</a>
+        <a href="~/Randevu/Yeni" style="@Style("r")">Randevu al</a>
+        <a href="~/Randevu/Randevularim" style="@Style("m")">Randevularım</a>
+    }
+    else
+    {
+        <a href="~/" style="@Style("a")">Ana sayfa</a>
+        <a href="~/Home/Hizmetler" style="@Style("s")">Hizmetler</a>
+        <a href="~/#hekimler" style="@Style("d")">Hekimler</a>
+        <a href="~/#ziyaret" style="@Style("i")">İletişim</a>
+    }
+    @if (isAuth)
+    {
+        <span style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600"><span class="av" style="width:38px;height:38px;background:#fff;color:var(--red);font-size:14px">@Ui.Initials(User.DisplayName())</span>@User.DisplayName()</span>
+        @if (role is Roles.Admin or Roles.Vet)
+        {
+            <a href="@(role == Roles.Admin ? "/Admin" : "/Vet")" style="font-size:14px;font-weight:600">Panele git</a>
+        }
+        <form method="post" asp-controller="Hesap" asp-action="Cikis" class="inline"><button type="submit" style="background:none;border:0;color:#fff;font:inherit;font-size:14px;opacity:.9;cursor:pointer">Çıkış</button></form>
+    }
+    else
+    {
+        <a href="~/Hesap/Giris" style="font-weight:500;font-size:15px">Giriş yap</a>
+        <a class="btn w s" href="~/Randevu/Yeni" style="padding:11px 20px;font-size:15px">Randevu al</a>
+    }
+</div>
+</nav>

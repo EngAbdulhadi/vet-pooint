@@ -1,0 +1,5 @@
+@{
+    var en = VetPooint.Web.Localization.EnglishMiddleware.IsEnglish(Context);
+    var back = Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString.ToString());
+}
+<span class="lang" role="group" aria-label="Language"><a href="~/Dil/tr?r=@back" class="@(en ? "" : "on")" lang="tr" hreflang="tr">TR</a><a href="~/Dil/en?r=@back" class="@(en ? "on" : "")" lang="en" hreflang="en">EN</a></span>

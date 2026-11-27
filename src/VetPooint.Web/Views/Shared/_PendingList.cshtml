@@ -1,0 +1,12 @@
+@model (IReadOnlyList<AppointmentDto> Items, string Prefix)
+@foreach (var a in Model.Items)
+{
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);flex-wrap:wrap">
+        <div><b style="font-size:17px"><a href="~/Randevu/Detay/@a.Id">@a.PetName · @a.ServiceName</a></b><p style="color:var(--mut);font-size:13px">@Ui.DayShort(a.StartLocal) · @Ui.Time(a.StartLocal) · @a.CustomerName@(Model.Prefix == "/Admin" ? " · " + a.StaffName : "")</p></div>
+        <div style="display:flex;gap:8px">
+            <form method="post" asp-antiforgery="true" action="@Model.Prefix/Onayla/@a.Id" class="inline"><input type="hidden" name="version" value="@a.StatusVersion" /><button class="btn s g" type="submit">@Ui.Icon("ok", 14)Onayla</button></form>
+            <a class="btn s r" href="@Model.Prefix/Randevular?reddet=@a.Id">Reddet</a>
+        </div>
+    </div>
+}
+@if (!Model.Items.Any()) { <p style="color:var(--mut);margin-top:12px">Onay bekleyen randevu yok.</p> }

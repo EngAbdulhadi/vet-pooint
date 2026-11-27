@@ -1,0 +1,17 @@
+@model VetListVm
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Veterinerler";
+    ViewData["Sub"] = "Hekim kayıtları ve verdikleri hizmetler.";
+    var i = 0;
+}
+@section Actions { <a class="btn" href="~/Admin/Veterinerler/Yeni">@Ui.Icon("plus", 18)Yeni veteriner</a> }
+<div style="display:flex;gap:20px;flex-wrap:wrap">
+    @foreach (var v in Model.Vets)
+    {
+        <div class="card" style="flex:1 1 300px"><div style="display:flex;gap:16px;align-items:center"><span class="av" style="width:68px;height:68px;background:@Ui.Color(i++);font-size:26px">@Ui.Initials(v.Name)</span><div><h3 style="font-size:24px;font-weight:800">@v.Name</h3><p style="color:var(--mut)">@(v.Specialty ?? v.Title)</p></div></div>
+            <p style="font-size:14px;margin-top:16px;color:var(--mut)">@v.Email@(string.IsNullOrWhiteSpace(v.Phone) ? "" : " · " + v.Phone)<br>@(v.ServiceNames.Any() ? string.Join(", ", v.ServiceNames) : "Hizmet atanmamış")</p>
+            <div style="display:flex;gap:8px;margin-top:16px"><a class="btn s l" href="~/Admin/Veterinerler/Duzenle/@v.Id">@Ui.Icon("edt", 14)Düzenle</a>
+                <form method="post" asp-action="VeterinerSil" asp-route-id="@v.Id" class="inline" onsubmit="return confirm('@v.Name silinsin mi? Hesabı kapatılır.')"><button class="btn s r" type="submit">@Ui.Icon("trs", 14)Sil</button></form></div></div>
+    }
+</div>

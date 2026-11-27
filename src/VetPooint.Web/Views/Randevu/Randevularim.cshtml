@@ -1,0 +1,14 @@
+@model MyAppointmentsVm
+@{
+    ViewData["Title"] = "Randevularım";
+    ViewData["Sub"] = "Randevularınızın durumunu buradan izleyin. İptal etmek için “İptal et”e basın.";
+    ViewData["Active"] = "m";
+}
+<div style="display:flex;flex-direction:column;gap:14px">
+    <h2 style="font-size:30px;font-weight:800">Yaklaşan (@Model.Upcoming.Count)</h2>
+    @foreach (var a in Model.Upcoming) { <partial name="_AppointmentCard" model="a" /> }
+    @if (!Model.Upcoming.Any()) { <div class="card"><p>Yaklaşan randevunuz yok.</p><a class="btn s" href="~/Randevu/Yeni" style="margin-top:12px">Randevu al</a></div> }
+    <h2 style="font-size:30px;font-weight:800;margin-top:26px">Geçmiş (@Model.Past.Count)</h2>
+    @foreach (var a in Model.Past) { <partial name="_AppointmentCard" model="a" /> }
+    <div class="card" style="display:flex;gap:16px;align-items:center;background:var(--ink);color:#fff;margin-top:18px;flex-wrap:wrap"><span style="color:var(--rose)">@Ui.Icon("shd", 26)</span><p style="flex:1 1 400px">Başka bir üyenin randevu numarasını adres satırına yazsanız bile açılmaz; sistem 403 yanıtı verir.</p></div>
+</div>

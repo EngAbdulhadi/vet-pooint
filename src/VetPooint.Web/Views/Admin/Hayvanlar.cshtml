@@ -1,0 +1,42 @@
+@model PetsAdminVm
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Hayvanlar ve aşılar";
+    ViewData["Sub"] = "Tüm üyelerin hayvanları. Aşı kaydını veteriner ya da admin ekler.";
+}
+<form method="get" class="searchbar" role="search">
+    <input class="in" name="ara" value="@Model.Text" placeholder="Hayvan, tür, ırk veya sahip ara" aria-label="Ara" autocomplete="off">
+    <button class="btn" type="submit">@Ui.Icon("search", 18)Ara</button>
+    @if (!string.IsNullOrWhiteSpace(Model.Text)) { <a class="btn l" href="@Context.Request.Path">Temizle</a> }
+</form>
+<div class="card" style="padding:14px 14px 6px;overflow:hidden"><div style="overflow-x:auto"><table class="tbl">
+    <thead><tr><th>HAYVAN</th><th>TÜR · IRK</th><th>SAHİBİ</th><th>YAŞ</th><th>AŞI DURUMU</th><th>İŞLEMLER</th></tr></thead><tbody>
+    @foreach (var p in Model.Pets)
+    {
+        <tr><td><b>@p.Name</b></td><td>@p.SpeciesLabel@(string.IsNullOrWhiteSpace(p.Breed) ? "" : " · " + p.Breed)</td><td>@p.OwnerName</td><td>@p.AgeText</td><td>@Model.LastVaccine.GetValueOrDefault(p.Id)</td>
+            <td><a class="btn s l" href="~/Admin/Hayvanlar?secili=@p.Id">Aşılar</a> <a class="btn s l" href="~/Hayvanlarim/Detay/@p.Id">Dosya</a>
+                <form method="post" asp-action="HayvanSil" asp-route-id="@p.Id" class="inline" onsubmit="return confirm('@p.Name silinsin mi?')"><button class="btn s r" type="submit">@Ui.Icon("trs", 14)Sil</button></form></td></tr>
+    }</tbody></table></div>@if (!Model.Pets.Any()) { <p style="padding:20px;color:var(--mut)">Aramanızla eşleşen hayvan yok.</p> }</div>
+@if (Model.Selected is { } sel)
+{
+    <div class="card"><h2 style="font-size:30px;font-weight:800;margin-bottom:16px">Aşı kayıtları · @sel.Name</h2>
+        <table class="tbl"><thead><tr><th>AŞI</th><th>UYGULAMA</th><th>SONRAKİ</th><th>HEKİM</th><th>İŞLEMLER</th></tr></thead><tbody>
+        @foreach (var v in Model.Vaccines)
+        {
+            <tr><td><b>@v.VaccineName</b></td><td>@v.AdministeredOn.ToString("dd.MM.yyyy")</td><td>@(v.NextDueOn?.ToString("dd.MM.yyyy") ?? "—")</td><td>@v.StaffName</td>
+                <td><a class="btn s l" href="~/Admin/Hayvanlar?secili=@sel.Id&asiDuzenle=@v.Id">@Ui.Icon("edt", 14)Düzenle</a>
+                    <form method="post" asp-action="AsiSil" asp-route-id="@v.Id" asp-route-petId="@sel.Id" class="inline" onsubmit="return confirm('Aşı kaydı silinsin mi?')"><button class="btn s r" type="submit">@Ui.Icon("trs", 14)Sil</button></form></td></tr>
+        }</tbody></table>
+        @if (!Model.Vaccines.Any()) { <p style="color:var(--mut);padding-top:12px">Henüz aşı kaydı yok.</p> }
+        <form method="post" asp-action="AsiKaydet" asp-controller="Admin" style="margin-top:24px;padding-top:20px;border-top:2px solid var(--line)">
+            <h3 style="font-size:22px;font-weight:800;margin-bottom:14px">@(Model.Form.Id == null ? "Aşı kaydı ekle" : "Aşı kaydını düzenle")</h3>
+            <input type="hidden" name="PetId" value="@sel.Id" /><input type="hidden" name="Id" value="@Model.Form.Id" />
+            <div class="grid4">
+                <label class="f">Aşı adı<input class="in" name="VaccineName" value="@Model.Form.VaccineName" required maxlength="120"></label>
+                <label class="f">Uygulama tarihi<input class="in" type="date" name="AdministeredOn" value="@Model.Form.AdministeredOn?.ToString("yyyy-MM-dd")" required></label>
+                <label class="f">Sonraki aşı tarihi<input class="in" type="date" name="NextDueOn" value="@Model.Form.NextDueOn?.ToString("yyyy-MM-dd")"></label>
+                <label class="f">Not<input class="in" name="Notes" value="@Model.Form.Notes" maxlength="500"></label>
+            </div>
+            <div style="margin-top:18px;display:flex;gap:10px"><button class="btn" type="submit">Aşı kaydını kaydet</button>@if (Model.Form.Id != null) { <a class="btn l" href="~/Admin/Hayvanlar?secili=@sel.Id">Vazgeç</a> }</div>
+        </form></div>
+}

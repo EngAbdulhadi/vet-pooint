@@ -1,0 +1,33 @@
+@model ClinicVm
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Klinik tanımı";
+    ViewData["Sub"] = "Klinik bilgileri hem web sitesinde hem randevu kurallarında kullanılır.";
+    string[] days = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+    var f = Model.Form;
+}
+<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+    <form method="post" asp-action="Klinik" asp-controller="Admin" class="card" style="flex:3 1 560px">
+        <div asp-validation-summary="ModelOnly" class="flash err"></div>
+        <div class="grid2">
+            <label class="f">Klinik adı<input class="in" asp-for="Form.Name" readonly><span class="hint">Klinik adı kurulumda belirlenir.</span></label>
+            <label class="f">Telefon<input class="in" asp-for="Form.Phone"><span asp-validation-for="Form.Phone" class="field-validation-error"></span></label>
+            <label class="f" style="grid-column:span 2">Adres<input class="in" asp-for="Form.Address"><span asp-validation-for="Form.Address" class="field-validation-error"></span></label>
+            <label class="f">E-posta<input class="in" asp-for="Form.Email"><span asp-validation-for="Form.Email" class="field-validation-error"></span></label>
+            <label class="f">Çalışma saatleri (görünen metin)<input class="in" asp-for="Form.HoursText" placeholder="Hafta içi 09:00 – 18:00"></label>
+        </div>
+        <label class="f" style="margin-top:18px">Hakkımızda<textarea class="in" asp-for="Form.About" rows="3"></textarea></label>
+        <h3 style="font-size:22px;font-weight:800;margin-top:26px">Klinik çalışma saatleri</h3>
+        <p class="hint">Randevu saatleri bu aralıklar ve hekimin kendi saatleriyle sınırlanır. Boş gün = kapalı.</p>
+        <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:12px">
+            @for (var d = 0; d < 7; d++)
+            {
+                <div><b style="font-size:13px">@days[d]</b>
+                    <input class="in" style="margin-top:6px;padding:9px 10px" name="Form.HoursStart[@d]" value="@f.HoursStart[d]" placeholder="09:00" pattern="([01]?\d|2[0-3]):[0-5]\d" aria-label="@days[d] açılış">
+                    <input class="in" style="margin-top:6px;padding:9px 10px" name="Form.HoursEnd[@d]" value="@f.HoursEnd[d]" placeholder="18:00" pattern="([01]?\d|2[0-3]):[0-5]\d" aria-label="@days[d] kapanış"></div>
+            }
+        </div>
+        <div style="margin-top:22px"><button class="btn" type="submit">Kaydet</button></div>
+    </form>
+    <div class="card" style="flex:2 1 340px;background:var(--red);color:#fff"><p style="font-size:13px;color:#FFD0CE">Web sitesinde görünüşü</p><img src="~/img/logo.png" width="120" height="105" alt="" style="display:block;margin:16px 0"><h3 style="font-size:30px;font-weight:800">@Model.Clinic.Name</h3><p style="margin-top:10px;color:#FFE2E0">@Model.Clinic.Address</p><p class="d" style="font-size:26px;font-weight:800;margin-top:12px">@Model.Clinic.Phone</p></div>
+</div>

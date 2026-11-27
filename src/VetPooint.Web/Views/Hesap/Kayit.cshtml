@@ -1,0 +1,20 @@
+@model RegisterForm
+@{
+    Layout = "_Auth";
+    ViewData["Title"] = "Üye ol";
+    ViewData["LeftTitle"] = "Patinin dosyası burada başlar.";
+    ViewData["LeftSub"] = "Kayıt olun; aşı geçmişi, muayene notları ve randevular tek hesapta.";
+}
+<h2 style="font-size:42px;font-weight:800">Üye ol</h2>
+<p style="color:var(--mut);margin-top:8px">Hesap açın, hayvanlarınızı ekleyin ve randevu alın. Rolünüz otomatik olarak “Üye” olur.</p>
+<form method="post" asp-action="Kayit" asp-controller="Hesap" style="display:flex;flex-direction:column;gap:16px;margin-top:26px">
+    <label class="f" for="FullName">Ad soyad<input class="in" asp-for="FullName" autocomplete="name"><span asp-validation-for="FullName" class="field-validation-error"></span></label>
+    <label class="f" for="Email">E-posta<input class="in" asp-for="Email" autocomplete="username"><span asp-validation-for="Email" class="field-validation-error"></span></label>
+    <label class="f" for="Phone">Telefon<input class="in" asp-for="Phone" autocomplete="tel" placeholder="0532 000 00 00"><span asp-validation-for="Phone" class="field-validation-error"></span></label>
+    <label class="f" for="Password">Şifre<input class="in" asp-for="Password" autocomplete="new-password"><span class="hint">En az 8 karakter; büyük harf, küçük harf ve rakam içermeli.</span><span asp-validation-for="Password" class="field-validation-error"></span></label>
+    <label class="f" for="ConfirmPassword">Şifre tekrar<input class="in" asp-for="ConfirmPassword" autocomplete="new-password"><span asp-validation-for="ConfirmPassword" class="field-validation-error"></span></label>
+    <label style="display:flex;gap:10px;font-size:14px;align-items:flex-start"><input type="checkbox" asp-for="AcceptTerms" required style="margin-top:4px;width:18px;height:18px;accent-color:var(--red)">KVKK aydınlatma metnini okudum ve kabul ediyorum.</label>
+    <span asp-validation-for="AcceptTerms" class="field-validation-error"></span>
+    <button class="btn" type="submit" style="padding:16px;font-size:16px">Hesap oluştur</button>
+</form>
+<p style="margin-top:20px;font-size:15px;color:var(--mut)">Zaten üye misiniz? <a href="~/Hesap/Giris" style="color:var(--red);font-weight:700">Giriş yap</a></p>

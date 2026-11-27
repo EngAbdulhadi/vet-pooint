@@ -1,0 +1,6 @@
+@{
+    ViewData["Title"] = "Erişim yok";
+    ViewData["Heading"] = "Bu sayfaya erişim yetkiniz yok";
+    ViewData["Sub"] = "Yalnızca kendi hayvanlarınızı ve randevularınızı görebilirsiniz.";
+}
+<div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span style="color:var(--red)">@Ui.Icon("shd", 28)</span><p style="flex:1 1 400px">403 – Erişim reddedildi. Aradığınız kayıt başka bir hesaba ait.@if (User.GetRole() == Roles.Vet) { <br><span style="color:var(--mut)">Veteriner hesabı panel içindir; randevu almak için üye hesabıyla giriş yapın.</span> }</p><a class="btn" href="~/">Ana sayfa</a></div>
