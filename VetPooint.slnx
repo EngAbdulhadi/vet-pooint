@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BusinessCore.Domain/BusinessCore.Domain.csproj" />
+    <Project Path="src/BusinessCore.Application/BusinessCore.Application.csproj" />
+    <Project Path="src/BusinessCore.Infrastructure/BusinessCore.Infrastructure.csproj" />
+    <Project Path="src/VetPooint.Web/VetPooint.Web.csproj" />
+  </Folder>
+</Solution>
